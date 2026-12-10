@@ -1,4 +1,5 @@
 import { state, esAdmin, cargarPerfiles, recargarDatos } from "./state.js";
+import { ICONO_REFRESCAR, ICONO_CANDADO } from "./config.js";
 import { initAuth } from "./auth.js";
 import { initInventario, pintarInventario, pintarExtra } from "./inventario.js";
 import { initNovedades, pintarNovedades } from "./novedades.js";
@@ -6,7 +7,6 @@ import { initGraficos, pintarGraficos } from "./graficos.js";
 import { initHistorial, pintarHistorial } from "./historial.js";
 import { initUsuarios, pintarUsuarios } from "./usuarios.js";
 import { initExportarImportar } from "./exportar.js";
-import { ICONO_REFRESCAR, ICONO_CANDADO } from "./config.js";
 
 function verVista(v) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== v);

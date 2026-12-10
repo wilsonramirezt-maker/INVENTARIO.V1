@@ -1,6 +1,5 @@
 import {
-  CLAVE_RESPALDO, ICONO_NUBE_OK, ICONO_NUBE_ERROR, ICONO_NUBE_TRABAJANDO, ICONO_NUBE_OFF,
-  AREAS, CAMPOS, CAMPOS_FIJOS_EQUIPO, CAMPOS_BLOQUEADOS_ADMIN,
+  CLAVE_RESPALDO, ICONO_NUBE_OK, ICONO_NUBE_ERROR, ICONO_NUBE_TRABAJANDO, ICONO_NUBE_OFF, AREAS, CAMPOS, CAMPOS_FIJOS_EQUIPO, CAMPOS_BLOQUEADOS_ADMIN,
   sb
 } from "./config.js";
 
@@ -163,6 +162,7 @@ function tomarFoto() {
   };
 }
 
+// Indicador de conexión: solo un icono (verde = guardado, rojo = error, naranja = trabajando, gris = sin conexión)
 export function ponerBadge(texto, tipo) {
   const b = $("badgeSync");
   if (!b) return;
@@ -173,7 +173,7 @@ export function ponerBadge(texto, tipo) {
 }
 
 export async function cargarDatos() {
-  ponerBadge("Cargando...", "trabajando");
+  ponerBadge("Cargando datos...", "trabajando");
   const [eq, acc, hw, nov, par, his, are] = await Promise.all([
     leerTabla("equipos", "serial"), leerTabla("equipo_accesorios", "id"), leerTabla("equipo_hardware", "id"),
     leerTabla("novedades", "creado", false), leerTabla("novedad_partes", "orden"),
@@ -193,7 +193,7 @@ export async function cargarDatos() {
   migrar();
   tomarFoto();
   state.puedeGuardar = true; state.errorSync = "";
-  ponerBadge("En la nube ✓", "ok");
+  ponerBadge("Conectado: datos guardados en la nube", "ok");
 }
 
 export async function cargarPerfiles() {
@@ -273,11 +273,11 @@ async function ejecutarSincronizacion() {
   try {
     while (pendiente) {
       pendiente = false;
-      ponerBadge("Guardando...", "trabajando");
+      ponerBadge("Guardando cambios...", "trabajando");
       await sincronizarCambios();
     }
     state.puedeGuardar = true; state.errorSync = "";
-    ponerBadge("En la nube ✓", "ok");
+    ponerBadge("Conectado: datos guardados en la nube", "ok");
   } catch (err) {
     console.error("Error guardando en Supabase:", err);
     state.puedeGuardar = false;

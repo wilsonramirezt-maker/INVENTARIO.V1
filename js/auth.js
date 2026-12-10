@@ -1,5 +1,5 @@
-import { sb } from "./config.js";
 import { sb, ICONO_LAPIZ_ACTIVO, ICONO_LAPIZ_TACHADO } from "./config.js";
+import { $, state, esAdmin, esBasico, puedeEditarAlgo, cargarDatos, cargarPerfiles, ponerBadge, cambio } from "./state.js";
 
 export function aplicarPermisosUI() {
   if (!state.sesionActual) return;

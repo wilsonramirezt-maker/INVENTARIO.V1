@@ -112,6 +112,9 @@ details.bloque-extra summary,.caja-partes-nov-tit{font-weight:700;font-size:13px
 .btn-salir:hover{background:#323f4b}
 .aviso-obs-prev{background:#f1f5f9;border:1px solid #cbd2d9;border-radius:8px;padding:10px 12px;font-size:13px;color:#334155;white-space:pre-wrap;margin-bottom:6px}
 
+.aviso.error{background:#fee2e2;border:1px solid #fca5a5;color:#7f1d1d}
+.aviso .btn-mini{margin-left:8px}
+
 /* Botones de la barra superior con solo icono */
 .btn-icono-h{display:inline-flex;align-items:center;justify-content:center;padding:8px 10px;line-height:0}
 .btn-icono-h svg{display:block}
