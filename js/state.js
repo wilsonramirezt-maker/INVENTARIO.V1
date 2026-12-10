@@ -166,8 +166,10 @@ function tomarFoto() {
 export function ponerBadge(texto, tipo) {
   const b = $("badgeSync");
   if (!b) return;
-  b.textContent = texto;
+  b.innerHTML = tipo === "ok" ? ICONO_NUBE_OK : tipo === "error" ? ICONO_NUBE_ERROR : tipo === "trabajando" ? ICONO_NUBE_TRABAJANDO : ICONO_NUBE_OFF;
   b.dataset.estado = tipo || "";
+  b.title = tipo === "error" ? `Error al guardar: ${state.errorSync || "revisa tu conexión"}` : texto;
+  b.setAttribute("aria-label", b.title);
 }
 
 export async function cargarDatos() {
