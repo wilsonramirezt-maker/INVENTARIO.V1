@@ -107,3 +107,17 @@ export const ICONO_COPIAR = '<svg viewBox="0 0 24 24" fill="none" stroke="curren
 export const ICONO_OJO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
 export const ICONO_LAPIZ = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/></svg>';
 export const ICONO_CANECA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><line x1="10" y1="11" x2="10" y2="17"/><line x1="14" y1="11" x2="14" y2="17"/></svg>';
+
+// Iconos de la barra superior
+const _nube = '<path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"/>';
+const _svg = c => `<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${c}</svg>`;
+const _lapiz = '<path d="M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z"/>';
+
+export const ICONO_NUBE_OK = _svg(_nube + '<polyline points="9 14.5 11.5 17 16 12"/>');
+export const ICONO_NUBE_ERROR = _svg(_nube + '<line x1="10" y1="12" x2="15" y2="17"/><line x1="15" y1="12" x2="10" y2="17"/>');
+export const ICONO_NUBE_TRABAJANDO = _svg(_nube);
+export const ICONO_NUBE_OFF = _svg(_nube + '<line x1="3" y1="3" x2="21" y2="21"/>');
+export const ICONO_LAPIZ_ACTIVO = _svg(_lapiz);
+export const ICONO_LAPIZ_TACHADO = _svg(_lapiz + '<line x1="3" y1="3" x2="21" y2="21"/>');
+export const ICONO_REFRESCAR = _svg('<polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/>');
+export const ICONO_CANDADO = _svg('<rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>');
