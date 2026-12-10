@@ -1,5 +1,5 @@
 import { sb } from "./config.js";
-import { $, state, esAdmin, esBasico, puedeEditarAlgo, cargarDatos, cargarPerfiles, ponerBadge, cambio } from "./state.js";
+import { sb, ICONO_LAPIZ_ACTIVO, ICONO_LAPIZ_TACHADO } from "./config.js";
 
 export function aplicarPermisosUI() {
   if (!state.sesionActual) return;
@@ -16,7 +16,10 @@ export function aplicarPermisosUI() {
   } else {
     btnModo.hidden = false;
     btnModo.classList.toggle("edicion", state.modoEdicion);
-    btnModo.textContent = state.modoEdicion ? "Modo Edición: ACTIVO" : "Modo Vista (Solo lectura)";
+    const texto = state.modoEdicion ? "Modo Edición ACTIVO (clic para volver a solo lectura)" : "Modo Vista, solo lectura (clic para activar la edición)";
+    btnModo.innerHTML = state.modoEdicion ? ICONO_LAPIZ_ACTIVO : ICONO_LAPIZ_TACHADO;
+    btnModo.title = texto;
+    btnModo.setAttribute("aria-label", texto);
   }
 
   const puedeCrearEquipos = esAdmin() && state.modoEdicion;
