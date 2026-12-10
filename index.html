@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Inventario de equipos | ORBE - Coltanques</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+
+<!-- PANTALLA DE INICIO DE SESIÓN -->
+<div id="pantallaLogin" class="login-wrap">
+  <form id="formLogin" class="login-card">
+    <h2>Inventario de equipos</h2>
+    <p>ORBE / Coltanques &mdash; Inicia sesi&oacute;n para continuar</p>
+    <label>Correo electr&oacute;nico
+      <input type="email" id="loginCorreo" required placeholder="usuario@orbe.com" autocomplete="username">
+    </label>
+    <label>Contrase&ntilde;a
+      <input type="password" id="loginClave" required placeholder="••••••••" autocomplete="current-password">
+    </label>
+    <div id="loginError" style="color:#b42318;font-size:12px;margin-bottom:10px" hidden></div>
+    <button type="submit" id="btnLogin" style="width:100%">Ingresar al sistema</button>
+    <small style="display:block;margin-top:14px;color:#616e7c">Si no tienes usuario o olvidaste tu contrase&ntilde;a, solicítala al administrador.</small>
+  </form>
+</div>
+
+<!-- APLICACIÓN PRINCIPAL -->
+<div id="appPrincipal" hidden>
+<header>
+  <div>
+    <h1>Inventario de equipos &mdash; ORBE / Coltanques</h1>
+    <small id="resumen"></small>
+  </div>
+  <div class="header-der">
+    <span id="badgeSync" class="pill-usuario" title="Estado de la conexión con la base de datos">Sin conexión</span>
+    <span class="pill-usuario">
+      <span id="lblUsuarioActivo">Usuario</span>
+      <span id="lblRolActivo" class="pill-rol">ADMIN</span>
+    </span>
+    <button type="button" id="btnModo" class="btn-modo" title="Alternar entre Modo Vista y Modo Edición"></button>
+    <button id="nuevo">+ Agregar equipo</button>
+    <button type="button" id="btnActualizar" class="btn-salir" title="Volver a leer los datos de la base de datos (ve los cambios de otros usuarios)">Actualizar</button>
+    <button type="button" id="btnClave" class="btn-salir" title="Cambiar mi contraseña">Mi contraseña</button>
+    <button type="button" id="btnCerrarSesion" class="btn-salir">Salir</button>
+  </div>
+</header>
+
+<main>
+<div id="aviso" class="aviso" hidden></div>
+<nav id="menuNav">
+  <button data-vista="inventario" class="activa">Inventario</button>
+  <button data-vista="graficos">Gr&aacute;ficos</button>
+  <button data-vista="novedades">Novedades y Garant&iacute;as</button>
+  <button data-vista="historial">Historial</button>
+  <button data-vista="backup">Equipos backup y soporte</button>
+  <button data-vista="datos">Importar y respaldo</button>
+  <button data-vista="usuarios" id="tabUsuarios" hidden>Usuarios</button>
+</nav>
+
+<!-- PESTAÑA 1: INVENTARIO -->
+<section id="inventario">
+  <div class="cards" id="cards"></div>
+  <div class="barra">
+    <input id="buscar" type="search" placeholder="Buscar por serie, placa, usuario, cédula, cargo, marca, modelo, MAC...">
+    <select id="fSede"></select><select id="fArea"></select><select id="fMarca"></select><select id="fModelo"></select>
+  </div>
+  <div class="panel"><table><thead><tr id="cab"></tr></thead><tbody id="cuerpo"></tbody></table><div class="vacio" id="vacio"></div></div>
+  <div class="barra" style="margin-top:14px">
+    <button class="sec" id="xlsx">Exportar a Excel</button><button class="sec" id="html">Exportar a HTML</button><button class="sec" id="csv">Exportar a CSV</button>
+    <small id="cuenta" style="align-self:center"></small>
+  </div>
+</section>
+
+<!-- PESTAÑA 2: GRÁFICOS -->
+<section id="graficos" hidden>
+  <p style="color:#616e7c;margin:0 0 12px;font-size:13px">Haz clic en una barra para ver ese grupo, o en el t&iacute;tulo del gr&aacute;fico para ver todos sus equipos. Solo se cuenta el inventario (sin Backup ni Soporte).</p>
+  <div class="graficos" id="zonaGraficos"></div>
+</section>
+
+<!-- PESTAÑA 3: NOVEDADES Y GARANTÍAS -->
+<section id="novedades" hidden>
+  <div class="cards" id="cardsNov"></div>
+  <div class="barra">
+    <input id="buscarNov" type="search" placeholder="Buscar novedad por placa, serial, modelo, ticket, caso Lenovo, usuario, área...">
+    <select id="fNovTipo"></select>
+    <button id="btnNuevaNovedad">+ Registrar novedad</button>
+  </div>
+  <div class="panel">
+    <table>
+      <thead><tr id="cabNov"></tr></thead>
+      <tbody id="cuerpoNov"></tbody>
+    </table>
+    <div class="vacio" id="vacioNov"></div>
+  </div>
+  <div class="barra" style="margin-top:14px">
+    <button class="sec" id="xlsxNov">Exportar a Excel</button>
+    <button class="sec" id="csvNov">Exportar a CSV</button>
+    <small id="cuentaNov" style="align-self:center"></small>
+  </div>
+</section>
+
+<!-- PESTAÑA 4: HISTORIAL -->
+<section id="historial" hidden>
+  <div class="barra">
+    <input id="buscarHist" type="search" placeholder="Filtrar historial por serie, usuario, estado o detalle del cambio...">
+    <button class="sec" id="borrarSelHist" disabled>Eliminar seleccionados (0)</button>
+    <button class="peligro" id="vaciarHist">Borrar todo el historial</button>
+  </div>
+  <div class="panel">
+    <table>
+      <thead>
+        <tr>
+          <th id="thChkHist" style="width:36px;cursor:default"><input type="checkbox" id="selTodoHist" title="Seleccionar todos los visibles"></th>
+          <th>Fecha y hora</th>
+          <th>Serie</th>
+          <th>Detalle del cambio</th>
+          <th id="thAccHist" style="width:80px;cursor:default">Acci&oacute;n</th>
+        </tr>
+      </thead>
+      <tbody id="cuerpoHist"></tbody>
+    </table>
+    <div class="vacio" id="vacioHist" hidden>No hay registros en el historial.</div>
+  </div>
+</section>
+
+<!-- PESTAÑA 5: EQUIPOS BACKUP Y SOPORTE -->
+<section id="backup" hidden>
+  <div class="grafico"><h3>Importar y exportar</h3>
+    <p>Backup usa una plantilla corta con los datos del equipo; Soporte usa la plantilla del inventario. El inventario general incluye inventario, backup y soporte.</p>
+    <div class="barra" style="margin:0">
+      <button id="importarExtra">Importar CSV</button>
+      <button class="sec" id="plantillaExtra">Descargar plantilla</button>
+      <button class="sec" id="general">Inventario general</button>
+    </div></div>
+  <div class="grafico" style="margin-top:14px"><h3>Equipos backup y soporte</h3>
+    <div class="sub"><button type="button" data-grupo="BACKUP" class="activa"></button><button type="button" data-grupo="SOPORTE"></button></div>
+    <p id="notaGrupo" style="color:#616e7c;margin:0 0 12px;font-size:13px"></p>
+    <div class="barra">
+      <input id="buscarExtra" type="search" placeholder="Buscar en esta lista..." style="flex:1;min-width:240px">
+      <button id="nuevoExtra">+ Agregar equipo</button>
+    </div>
+    <div style="overflow-x:auto"><table><thead><tr id="cabExtra"></tr></thead><tbody id="cuerpoExtra"></tbody></table><div class="vacio" id="vacioExtra"></div></div>
+  </div>
+</section>
+
+<!-- PESTAÑA 6: IMPORTAR Y RESPALDO -->
+<section id="datos" hidden>
+  <div class="grafico" id="bloqueImportarCsv"><h3>Importar desde Excel</h3>
+    <p>Descarga la plantilla, ll&eacute;nala en Excel y gu&aacute;rdala como <b>CSV UTF-8</b>. Los equipos se identifican por la columna <b>Serie</b>: si ya existe, se actualiza; las celdas vac&iacute;as no borran datos.</p>
+    <div class="barra"><button class="sec" id="plantilla">Descargar plantilla</button><button id="importar">Importar CSV</button></div></div>
+  <div class="grafico" style="margin-top:14px"><h3>Respaldo</h3>
+    <p>Descarga un respaldo en formato JSON despu&eacute;s de hacer cambios importantes.</p>
+    <p id="ultimo"></p>
+    <div class="barra">
+      <button id="respaldar">Descargar respaldo</button>
+      <button class="sec" id="restaurar">Restaurar respaldo</button>
+      <button class="sec" id="ejemplo">Cargar datos de ejemplo</button>
+      <button class="sec" id="vaciar">Borrar todo</button>
+    </div>
+  </div>
+  <input type="file" id="archivoCsv" accept=".csv,.txt" hidden><input type="file" id="archivoJson" accept=".json" hidden>
+</section>
+
+<!-- PESTAÑA 7: USUARIOS (SOLO ADMIN) -->
+<section id="usuarios" hidden>
+  <div class="grafico">
+    <h3>C&oacute;mo agregar un usuario</h3>
+    <p style="color:#616e7c;font-size:13px;margin:0 0 8px">Las contrase&ntilde;as las guarda Supabase de forma segura (nunca est&aacute;n en el c&oacute;digo ni en esta tabla). Para crear una persona:</p>
+    <ol style="color:#323f4b;font-size:13px;margin:0 0 10px;padding-left:20px;line-height:1.7">
+      <li>En Supabase: <b>Authentication &rarr; Users &rarr; Add user &rarr; Create new user</b> (escribe su correo y una contrase&ntilde;a; marca <i>Auto Confirm User</i>).</li>
+      <li>Pulsa <b>Actualizar lista</b>: la persona aparece aqu&iacute; como <b>INACTIVO</b> y sin acceso a ning&uacute;n dato.</li>
+      <li>Elige su rol (<b>Admin</b>: control total, <b>T&eacute;cnico</b>: asignaciones, notas, garant&iacute;as y hardware, <b>B&aacute;sico</b>: solo consulta) y pulsa <b>Activar</b>.</li>
+    </ol>
+    <p style="color:#616e7c;font-size:13px;margin:0 0 10px">Para cambiar la contrase&ntilde;a de otra persona o eliminar su acceso por completo, usa el mismo panel de Supabase (Authentication &rarr; Users).</p>
+    <button type="button" class="sec" id="btnActualizarUsuarios">Actualizar lista</button>
+  </div>
+
+  <div class="grafico" style="margin-top:14px">
+    <h3>Usuarios registrados</h3>
+    <div style="overflow-x:auto">
+      <table>
+        <thead>
+          <tr>
+            <th>Nombre</th>
+            <th>Correo</th>
+            <th>Rol</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="cuerpoUsuarios"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</main>
+</div>
+
+<!-- MODALES -->
+<dialog id="modalClave" class="chico">
+  <form id="formClave">
+    <h3 style="margin:0">Cambiar mi contrase&ntilde;a</h3>
+    <div class="campos" style="grid-template-columns:1fr;margin-top:12px">
+      <label>Nueva contrase&ntilde;a (m&iacute;nimo 8 caracteres)<input type="password" id="claveNueva" minlength="8" required autocomplete="new-password"></label>
+      <label>Repetir nueva contrase&ntilde;a<input type="password" id="claveNueva2" minlength="8" required autocomplete="new-password"></label>
+    </div>
+    <div id="claveMsg" style="font-size:12px;margin-top:8px" hidden></div>
+    <div class="acciones">
+      <button type="button" class="sec" id="cancelarClave">Cancelar</button>
+      <button type="submit">Guardar contrase&ntilde;a</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalEditarUsuario" class="chico">
+  <form id="formEditarUsuario">
+    <h3 style="margin:0">Editar datos del usuario</h3>
+    <p style="color:#616e7c;font-size:13px;margin:6px 0 12px">Corrige el nombre del colaborador. El correo se cambia desde Supabase (Authentication).</p>
+    <div class="campos" style="grid-template-columns:1fr">
+      <label>Nombre completo *<input type="text" id="editUsrNombre" required></label>
+      <label>Correo electr&oacute;nico<input type="email" id="editUsrCorreo" readonly></label>
+    </div>
+    <div class="acciones">
+      <button type="button" class="sec" id="cancelarEditUsuario">Cancelar</button>
+      <button type="submit">Guardar cambios</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalGeneral" class="chico">
+  <h3 style="margin:0">Inventario general</h3>
+  <p style="color:#616e7c;font-size:13px">¿En qué formato quieres descargarlo?</p>
+  <div class="barra" style="margin:0"><button type="button" data-formato="xlsx">Excel</button><button type="button" class="sec" data-formato="csv">CSV</button><button type="button" class="sec" data-formato="html">HTML</button></div>
+  <div class="acciones"><button type="button" class="sec" id="cerrarGeneral">Cancelar</button></div>
+</dialog>
+
+<dialog id="modalDetalleGrafico" class="grande">
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+    <div>
+      <h2 id="tituloDetalleGraf" style="margin:0;font-size:18px"></h2>
+      <small id="subDetalleGraf" style="color:#616e7c"></small>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <button type="button" class="sec btn-ico-lg" id="btnFiltrosGraf" title="Seleccionar columnas" aria-label="Seleccionar columnas">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+      </button>
+      <button type="button" class="sec" id="btnCopiarTablaGraf">Copiar tabla</button>
+      <button type="button" class="sec" id="cerrarDetalleGraf">Cerrar</button>
+    </div>
+  </div>
+  <div id="panelFiltrosGraf" class="panel-filtros" hidden>
+    <div class="panel-filtros-cab"><b>Columnas a mostrar</b><button type="button" class="link" id="restablecerFiltrosGraf">Restablecer</button></div>
+    <div id="listaFiltrosGraf" class="lista-filtros"></div>
+  </div>
+  <div class="tabla-modal">
+    <table>
+      <thead><tr id="cabDetalleGraf"></tr></thead>
+      <tbody id="cuerpoDetalleGraf"></tbody>
+    </table>
+  </div>
+</dialog>
+
+<dialog id="modalNovedad" class="grande">
+  <form method="dialog" id="formaNovedad">
+    <h2 id="tituloModalNov" style="margin:0">Registrar novedad / garantía</h2>
+
+    <div id="bloqueCreacionNov" class="buscador-inv">
+      <label for="inpPlacaCrearNov">Placa del equipo * (se traerán automáticamente los datos registrados en el inventario)</label>
+      <div class="buscador-inv-fila">
+        <input type="text" id="inpPlacaCrearNov" list="dlPlacasNov" placeholder="Ingresa la Placa del equipo...">
+        <datalist id="dlPlacasNov"></datalist>
+        <button type="button" class="sec" id="btnBuscarPlacaNov">Buscar placa</button>
+      </div>
+      <small id="msgBusqNov" style="display:block;margin-top:6px;color:#616e7c"></small>
+      <div id="previewEquipoNov" class="resumen-eq-nov" hidden></div>
+    </div>
+
+    <div class="campos" id="camposNovedad"></div>
+
+    <div id="cajaPartesNov" class="caja-partes-nov" hidden>
+      <div class="caja-partes-nov-tit" id="titPartesNov">Partes / Componentes afectados o cambiados (0)</div>
+      <div class="extra-form" id="formAddParteNov">
+        <input type="text" id="inpNombreParteNov" placeholder="Nombre de Parte (ej: Carcasa superior / Teclado)" style="flex:1;min-width:200px">
+        <input type="text" id="inpNumeroParteNov" placeholder="Número de Parte (ej: 5CB0Z69244)" style="width:200px">
+        <button type="button" class="btn-mini" id="btnAddParteNov">+ Agregar parte</button>
+      </div>
+      <div class="lista-chips" id="listaPartesNov"></div>
+    </div>
+
+    <div id="boxPlantillasOrbe" class="box-plantillas-orbe" hidden>
+      <div class="box-plantillas-orbe-cab">
+        <b>Plantillas de correo para Escalado ORBE:</b>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button type="button" class="btn-mini ver-ico" id="btnPlantillaDano">DA&Ntilde;O INDUCIDO</button>
+          <button type="button" class="btn-mini ver-ico" id="btnPlantillaHurto">HURTO</button>
+        </div>
+      </div>
+
+      <div id="previewPlantillaOrbe" class="plantilla-preview" hidden>
+        <div id="camposExtraHurto" class="hurto-extras" hidden>
+          <label>Hora del evento<input type="text" id="hurtoHora" placeholder="Ej: 7:30"></label>
+          <label>Direcci&oacute;n / Lugar<input type="text" id="hurtoDireccion" placeholder="Ej: Vía alterna interna..."></label>
+          <label>Celular usuario<input type="text" id="hurtoCelular" placeholder="Ej: 3153290470"></label>
+          <label>Correo usuario<input type="email" id="hurtoCorreo" placeholder="usuario@coltanques.com.co"></label>
+          <label>Documento con relato<input type="text" id="hurtoDoc" value="Denuncia"></label>
+        </div>
+        <textarea id="txtPlantillaOrbe" rows="13"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:8px">
+          <button type="button" class="sec btn-mini" id="btnCerrarPlantillaOrbe">Ocultar plantilla</button>
+          <button type="button" class="btn-mini" id="btnCopiarPlantillaOrbe">Copiar plantilla</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="acciones">
+      <button type="button" class="peligro" id="btnEliminarNov" style="margin-right:auto" hidden>Eliminar</button>
+      <button type="button" class="sec" id="btnCancelarNov">Cerrar</button>
+      <button type="submit" id="btnGuardarNov">Guardar novedad</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="ficha">
+  <form method="dialog" id="forma">
+    <h2 id="tituloFicha" style="margin:0"></h2>
+    <div class="campos" id="campos"></div>
+
+    <details class="bloque-extra" id="detAccesorios">
+      <summary id="sumAccesorios">Accesorios asignados (0)</summary>
+      <div class="extra-form" id="formAddAccesorio">
+        <select id="selAccesorio">
+          <option value="Teclado">Teclado</option>
+          <option value="Mouse">Mouse</option>
+          <option value="Combo Teclado + Mouse">Combo Teclado + Mouse</option>
+          <option value="Maletín / Morral">Malet&iacute;n / Morral</option>
+          <option value="Base / Soporte">Base / Soporte</option>
+          <option value="Guaya de seguridad">Guaya de seguridad</option>
+          <option value="Diadema">Diadema</option>
+          <option value="Adaptador / Hub USB">Adaptador / Hub USB</option>
+          <option value="Otro accesorio">Otro accesorio</option>
+        </select>
+        <input type="number" id="cantAccesorio" min="1" value="1" style="width:78px" title="Cantidad">
+        <button type="button" class="btn-mini" id="btnAddAccesorio">+ Agregar accesorio</button>
+      </div>
+      <div class="lista-chips" id="listaAccesorios"></div>
+    </details>
+
+    <details class="bloque-extra" id="detHardware">
+      <summary id="sumHardware">Actualizaci&oacute;n de hardware / Adici&oacute;n (0)</summary>
+      <div class="extra-form" id="formAddHardware">
+        <select id="tipoAdicion">
+          <option value="Disco">Adici&oacute;n de Disco</option>
+          <option value="Memoria RAM">Adici&oacute;n de Memoria RAM</option>
+          <option value="Otro hardware">Otro componente</option>
+        </select>
+        <input type="number" id="valorAdicion" min="1" step="any" placeholder="Capacidad (ej: 1)" style="width:140px">
+        <select id="unidadAdicion" style="width:76px">
+          <option value="TB">TB</option>
+          <option value="GB">GB</option>
+        </select>
+        <input type="text" id="descAdicion" placeholder="Detalle del componente..." hidden style="flex:1;min-width:160px">
+        <button type="button" class="btn-mini" id="btnAddHardware">+ Agregar adici&oacute;n</button>
+      </div>
+      <div class="lista-chips" id="listaHardware"></div>
+    </details>
+
+    <div class="caja-hist-ficha" id="boxReasignacion" style="--borde:#1e7b34" hidden>
+      <h4>Historial de reasignaciones directas (sin paso por bodega)</h4>
+      <ul id="listaReasignacion"></ul>
+    </div>
+
+    <div class="caja-hist-ficha" id="boxBodega" style="--borde:#1d4ed8" hidden>
+      <h4>Historial de ingresos a bodega (últimos 2 movimientos)</h4>
+      <ul id="listaBodega"></ul>
+    </div>
+
+    <div class="acciones">
+      <button type="button" class="sec" id="borrar" style="margin-right:auto">Eliminar</button>
+      <button type="button" class="sec" id="cancelar">Cerrar</button>
+      <button type="submit" id="btnGuardarFicha">Guardar</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalObs" class="chico">
+  <h3 style="margin:0">Este equipo tiene observaciones registradas</h3>
+  <p style="color:#616e7c;font-size:13px;margin:8px 0">Verifica las observaciones antes de continuar con el guardado:</p>
+  <div class="obs-box" id="textoObsModal"></div>
+  <div class="acciones">
+    <button type="button" class="peligro" id="btnBorrarObs" style="margin-right:auto">Borrar observaciones</button>
+    <button type="button" class="sec" id="btnEditarObs">Editar observaciones</button>
+    <button type="button" id="btnContinuarObs">Continuar</button>
+  </div>
+</dialog>
+
+<dialog id="modalPendiente" class="chico">
+  <h3 style="margin:0">Equipo en estado PENDIENTE</h3>
+  <div class="alerta-box" id="textoPendiente"></div>
+  <div class="acciones">
+    <button type="button" id="okPendiente">Entendido</button>
+  </div>
+</dialog>
+
+<dialog id="modalDisponible" class="chico">
+  <form id="formDisponible">
+    <h3 style="margin:0">Paso a Bodega (DISPONIBLE)</h3>
+    <p style="color:#616e7c;font-size:13px;margin:8px 0">Ubicación/Sede y Área pasarán a <b>BODEGA</b>; se borrarán Cargo y Cédula, conservando únicamente el nombre del usuario anterior. Registra las fechas del alistamiento:</p>
+    <div class="campos" style="grid-template-columns:1fr">
+      <label>Fecha y hora del Backup *<input type="datetime-local" id="fechaBackup" required></label>
+      <label>Fecha y hora del Formateo *<input type="datetime-local" id="fechaFormateo" required></label>
+    </div>
+    <div class="acciones">
+      <button type="button" class="sec" id="cancelarDisp">Cancelar</button>
+      <button type="submit">Confirmar y pasar a Disponible</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalPrestamo" class="chico">
+  <form id="formPrestamo">
+    <h3 id="tituloPrestamo" style="margin:0">Asignación de equipo en préstamo</h3>
+    <p id="descPrestamo" style="color:#616e7c;font-size:13px;margin:8px 0"></p>
+    <div class="campos" style="grid-template-columns:1fr">
+      <label>Seleccionar equipo DISPONIBLE en bodega
+        <select id="selEquipoPrestamo"></select>
+      </label>
+    </div>
+    <div class="acciones">
+      <button type="button" class="sec" id="omitirPrestamo">No asignar préstamo</button>
+      <button type="submit" id="btnConfirmarPrestamo">Asignar préstamo</button>
+    </div>
+  </form>
+</dialog>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>
