@@ -6,6 +6,7 @@ import { initGraficos, pintarGraficos } from "./graficos.js";
 import { initHistorial, pintarHistorial } from "./historial.js";
 import { initUsuarios, pintarUsuarios } from "./usuarios.js";
 import { initExportarImportar } from "./exportar.js";
+import { ICONO_REFRESCAR, ICONO_CANDADO } from "./config.js";
 
 function verVista(v) {
   document.querySelectorAll("section").forEach(s => s.hidden = s.id !== v);
@@ -47,6 +48,8 @@ async function refrescarSilencioso() {
 }
 document.addEventListener("visibilitychange", () => { if (!document.hidden) refrescarSilencioso(); });
 setInterval(refrescarSilencioso, 120000);
+document.getElementById("btnActualizar").innerHTML = ICONO_REFRESCAR;
+document.getElementById("btnClave").innerHTML = ICONO_CANDADO;
 document.getElementById("btnActualizar").onclick = async () => {
   if (!state.puedeGuardar && !confirm("Hay cambios que no se pudieron guardar y se perderán al actualizar. ¿Continuar?")) return;
   try {
