@@ -53,6 +53,7 @@
   <button data-vista="inventario" class="activa">Inventario</button>
   <button data-vista="graficos">Gr&aacute;ficos</button>
   <button data-vista="novedades">Novedades y Garant&iacute;as</button>
+  <button data-vista="plantillas">Plantillas</button>
   <button data-vista="historial">Historial</button>
   <button data-vista="backup">Equipos backup y soporte</button>
   <button data-vista="datos">Importar y respaldo</button>
@@ -99,6 +100,17 @@
     <button class="sec" id="csvNov">Exportar a CSV</button>
     <small id="cuentaNov" style="align-self:center"></small>
   </div>
+</section>
+
+<!-- PESTAÑA: PLANTILLAS -->
+<section id="plantillas" hidden>
+  <div class="barra">
+    <input id="buscarPlantilla" type="search" placeholder="Buscar plantilla por nombre o contenido...">
+    <button id="btnNuevaPlantilla" hidden>+ Nueva plantilla</button>
+  </div>
+  <p id="notaPlantillas" style="color:#616e7c;font-size:13px;margin:0 0 12px"></p>
+  <div id="listaPlantillas"></div>
+  <div class="vacio" id="vacioPlantillas" hidden>Ninguna plantilla coincide con la b&uacute;squeda.</div>
 </section>
 
 <!-- PESTAÑA 4: HISTORIAL -->
@@ -210,6 +222,38 @@
     <div class="acciones">
       <button type="button" class="sec" id="cancelarClave">Cancelar</button>
       <button type="submit">Guardar contrase&ntilde;a</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalClaveUsuario" class="chico">
+  <form id="formClaveUsuario">
+    <h3 style="margin:0">Cambiar contrase&ntilde;a de un usuario</h3>
+    <p id="descClaveUsuario" style="color:#616e7c;font-size:13px;margin:6px 0 0"></p>
+    <div class="campos" style="grid-template-columns:1fr;margin-top:12px">
+      <label>Nueva contrase&ntilde;a (m&iacute;nimo 8 caracteres)<input type="password" id="claveUsrNueva" minlength="8" required autocomplete="new-password"></label>
+      <label>Repetir nueva contrase&ntilde;a<input type="password" id="claveUsrNueva2" minlength="8" required autocomplete="new-password"></label>
+    </div>
+    <div id="claveUsrMsg" style="font-size:12px;margin-top:8px" hidden></div>
+    <div class="acciones">
+      <button type="button" class="sec" id="cancelarClaveUsuario">Cancelar</button>
+      <button type="submit" id="btnGuardarClaveUsuario">Cambiar contrase&ntilde;a</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="modalPlantilla">
+  <form id="formPlantilla">
+    <h3 id="tituloPlantilla" style="margin:0">Nueva plantilla</h3>
+    <div class="campos" style="grid-template-columns:1fr;margin-top:12px">
+      <label>Nombre *<input type="text" id="plantillaNombre" required maxlength="120" placeholder="Ej: Solicitud de garant&iacute;a Lenovo"></label>
+      <label>Contenido *<textarea id="plantillaContenido" rows="16" required placeholder="Escribe el texto de la plantilla..." style="width:100%;font-family:'Segoe UI',system-ui,sans-serif;font-size:13px;line-height:1.45;resize:vertical"></textarea></label>
+    </div>
+    <p style="color:#616e7c;font-size:12px;margin:8px 0 0">Tip: escribe los datos que se deben completar entre corchetes, por ejemplo <b>[Nombre del usuario]</b>. Para armar una tabla en el correo, separa cada columna con la tecla <b>Tab</b>; al copiar, esas l&iacute;neas se pegan como tabla.</p>
+    <div id="plantillaMsg" style="font-size:12px;margin-top:8px;color:#b42318" hidden></div>
+    <div class="acciones">
+      <button type="button" class="sec" id="cancelarPlantilla">Cancelar</button>
+      <button type="submit" id="btnGuardarPlantilla">Guardar plantilla</button>
     </div>
   </form>
 </dialog>

@@ -32,6 +32,8 @@ export const escHtml = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&a
 export const state = {
   db: { equipos: [], historial: [], novedades: [], areas: [], respaldo: null, cambios: false },
   perfiles: [],          // usuarios de la app (solo los carga el administrador)
+  plantillas: [],        // plantillas creadas por el administrador (tabla "plantillas")
+  errorPlantillas: "",
   puedeGuardar: true,
   errorSync: "",
   sesionActual: null,
@@ -192,8 +194,21 @@ export async function cargarDatos() {
   };
   migrar();
   tomarFoto();
+  await cargarPlantillas();
   state.puedeGuardar = true; state.errorSync = "";
   ponerBadge("Conectado: datos guardados en la nube", "ok");
+}
+
+// Las plantillas se cargan aparte: si la tabla aún no existe (falta ejecutar sql/05_plantillas.sql) el resto de la app sigue funcionando.
+export async function cargarPlantillas() {
+  try {
+    state.plantillas = (await leerTabla("plantillas", "creado")).map(p => ({ id: p.id, nombre: p.nombre, contenido: p.contenido }));
+    state.errorPlantillas = "";
+  } catch (e) {
+    console.error("No se pudieron cargar las plantillas:", e);
+    state.plantillas = [];
+    state.errorPlantillas = e.message || String(e);
+  }
 }
 
 export async function cargarPerfiles() {

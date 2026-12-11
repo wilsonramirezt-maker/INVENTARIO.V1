@@ -39,8 +39,16 @@ La `SUPABASE_ANON_KEY` de `js/config.js` **es pública por diseño** (cualquiera
 - **Crear persona**: Supabase → Authentication → Users → Add user. Aparece en la pestaña *Usuarios* como INACTIVO, sin acceso a ningún dato, hasta que un admin le asigne rol y pulse *Activar*.
 - **Rol / activar / desactivar / nombre**: desde la pestaña *Usuarios* (Modo Edición).
 - **Cambiar la propia contraseña**: botón *Mi contraseña* (arriba).
-- **Cambiar la contraseña de otra persona o eliminarla del todo**: Authentication → Users en Supabase.
+- **Cambiar la contraseña de otra persona** (admin, Modo Edición): botón del **candado** junto al lápiz en la pestaña *Usuarios*. Requiere ejecutar una vez `sql/04_cambiar_clave_admin.sql`. Cierra las sesiones abiertas de esa persona. Por SQL, sin la app: ver el final de ese mismo archivo.
+- **Eliminar a alguien del todo**: Authentication → Users en Supabase.
 - El sistema **nunca deja sin administrador activo**: la base de datos rechaza degradar o desactivar al último.
+
+## Pestaña Plantillas
+
+- La ven todos los usuarios activos; todos pueden **copiar** (se pega con formato en el correo; las líneas con Tab se pegan como tabla).
+- Solo el **admin**, con Modo Edición activo, puede crear, editar y eliminar (lo exige también la base de datos).
+- *HURTO* y *DAÑO INDUCIDO* aparecen como **Predeterminadas** (solo lectura, con los datos entre corchetes). Siguen existiendo, ya con los datos llenos, en Novedades → Escalado ORBE.
+- Para activarla ejecuta `sql/05_plantillas.sql` (sin ese script la app funciona, pero no guarda plantillas nuevas).
 
 ## Estructura
 
@@ -50,11 +58,14 @@ css/styles.css      estilos
 js/config.js        URL + ANON KEY (pública) y catálogos
 js/state.js         capa de datos: carga por tablas y guarda solo lo que cambió
 js/auth.js          login con Supabase Auth, cambio de contraseña
-js/usuarios.js      administración de perfiles (rol / activo / nombre)
+js/usuarios.js      administración de perfiles (rol / activo / nombre / contraseña)
+js/plantillas.js    pestaña Plantillas (admin crea y edita; todos copian)
 js/*.js             inventario, novedades, gráficos, historial, exportar
 sql/01_esquema.sql  tablas + seguridad (se puede ejecutar varias veces)
 sql/02_migrar_datos.sql         app_state -> tablas
 sql/03_usuarios_y_administrador.sql
+sql/04_cambiar_clave_admin.sql  función para el botón del candado
+sql/05_plantillas.sql           tabla plantillas + permisos
 ```
 
 ## Notas

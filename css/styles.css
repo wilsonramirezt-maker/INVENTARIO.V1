@@ -124,3 +124,10 @@ details.bloque-extra summary,.caja-partes-nov-tit{font-weight:700;font-size:13px
 #badgeSync[data-estado="trabajando"]{background:#d97706;animation:pulso 1s ease-in-out infinite}
 #badgeSync:not([data-estado]),#badgeSync[data-estado=""]{background:#64748b}
 @keyframes pulso{50%{opacity:.45}}
+
+/* ---- Pestaña Plantillas ---- */
+.plantilla-card{margin-bottom:14px}
+.plantilla-card-cab{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.plantilla-card-cab h3{margin:0;font-size:15px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.tag-base{background:#eff6ff;color:#1d4ed8;border:1px solid #bfdbfe;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:600}
+.plantilla-cuerpo{margin:0;white-space:pre-wrap;word-break:break-word;font-family:"Segoe UI",system-ui,sans-serif;font-size:13px;line-height:1.5;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px 14px;max-height:340px;overflow:auto}

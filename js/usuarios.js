@@ -1,8 +1,9 @@
-import { sb, ICONO_LAPIZ } from "./config.js";
+import { sb, ICONO_LAPIZ, ICONO_CANDADO } from "./config.js";
 import { $, el, state, esAdmin, guardar, cambio, cargarPerfiles } from "./state.js";
 import { aplicarPermisosUI } from "./auth.js";
 
 let editandoUsuarioObj = null;
+let claveUsuarioObj = null;
 
 // Los usuarios (correo y contraseña) viven en Supabase Authentication.
 // Aquí solo se administra el PERFIL: nombre, rol y si está activo.
@@ -19,6 +20,20 @@ async function actualizarPerfil(u, cambios) {
     pintarUsuarios();
     return false;
   }
+}
+
+function abrirCambiarClave(u) {
+  if (!esAdmin() || !state.modoEdicion) return;
+  claveUsuarioObj = u;
+  $("formClaveUsuario").reset();
+  msgClaveUsuario("");
+  $("descClaveUsuario").textContent = `Usuario: ${u.nombre || u.correo} (${u.correo})`;
+  $("modalClaveUsuario").showModal();
+}
+
+function msgClaveUsuario(texto, ok) {
+  const m = $("claveUsrMsg");
+  m.hidden = !texto; m.textContent = texto; m.style.color = ok ? "#1e7b34" : "#b42318";
 }
 
 function abrirEditarUsuario(u) {
@@ -64,6 +79,11 @@ export function pintarUsuarios() {
       btnEdit.title = "Editar el nombre del usuario";
       btnEdit.onclick = () => abrirEditarUsuario(u);
       wrap.append(btnEdit);
+      const btnClave = el("button", undefined, "btn-mini btn-ico ver-ico");
+      btnClave.type = "button"; btnClave.innerHTML = ICONO_CANDADO;
+      btnClave.title = "Cambiar la contraseña de este usuario";
+      btnClave.onclick = () => abrirCambiarClave(u);
+      wrap.append(btnClave);
       if (!esYo) {
         const btnEst = el("button", u.activo ? "Desactivar" : "Activar", "btn-mini");
         btnEst.type = "button";
@@ -93,6 +113,32 @@ export function initUsuarios() {
   $("btnActualizarUsuarios").onclick = async () => {
     try { await cargarPerfiles(); pintarUsuarios(); }
     catch (e) { alert(`No se pudo leer la lista: ${e.message || e}`); }
+  };
+
+  $("cancelarClaveUsuario").onclick = () => { claveUsuarioObj = null; $("modalClaveUsuario").close(); };
+
+  $("formClaveUsuario").onsubmit = async ev => {
+    ev.preventDefault();
+    if (!claveUsuarioObj || !esAdmin() || !state.modoEdicion) return;
+    const a = $("claveUsrNueva").value, b = $("claveUsrNueva2").value;
+    if (a !== b) return msgClaveUsuario("Las contraseñas no coinciden.");
+    if (a.length < 8) return msgClaveUsuario("Debe tener mínimo 8 caracteres.");
+    const u = claveUsuarioObj, boton = $("btnGuardarClaveUsuario");
+    boton.disabled = true;
+    try {
+      const { error } = await sb.rpc("admin_cambiar_clave", { p_id: u.id, p_clave: a });
+      if (error) {
+        const sinFuncion = /could not find the function|schema cache|admin_cambiar_clave/i.test(error.message) && !/administrador|contraseña|existe/i.test(error.message);
+        return msgClaveUsuario(sinFuncion ? "Falta ejecutar sql/04_cambiar_clave_admin.sql en Supabase." : `No se pudo cambiar: ${error.message}`);
+      }
+      cambio("USUARIOS", `Cambió la contraseña de ${u.correo}`);   // la contraseña nunca se registra
+      guardar();
+      msgClaveUsuario("Contraseña actualizada.", true);
+      setTimeout(() => { $("modalClaveUsuario").close(); claveUsuarioObj = null; }, 900);
+    } finally {
+      boton.disabled = false;
+      $("claveUsrNueva").value = ""; $("claveUsrNueva2").value = "";
+    }
   };
 
   $("cancelarEditUsuario").onclick = () => { editandoUsuarioObj = null; $("modalEditarUsuario").close(); };

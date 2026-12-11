@@ -6,6 +6,7 @@ import { initNovedades, pintarNovedades } from "./novedades.js";
 import { initGraficos, pintarGraficos } from "./graficos.js";
 import { initHistorial, pintarHistorial } from "./historial.js";
 import { initUsuarios, pintarUsuarios } from "./usuarios.js";
+import { initPlantillas, pintarPlantillas } from "./plantillas.js";
 import { initExportarImportar } from "./exportar.js";
 
 function verVista(v) {
@@ -21,6 +22,7 @@ function refrescarTodo() {
   pintarNovedades();
   pintarHistorial();
   pintarUsuarios();
+  pintarPlantillas();
 }
 
 window.verVista = verVista;
@@ -38,6 +40,7 @@ initNovedades();
 initGraficos();
 initHistorial();
 initUsuarios();
+initPlantillas();
 initExportarImportar();
 initAuth();
 
